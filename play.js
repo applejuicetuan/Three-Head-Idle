@@ -66,7 +66,7 @@ function menu(i=-1){
     '第 '+(s.w+1)+' 波　擊倒 '+coins(s.kills)+' 隻　'+coins(Math.floor(s.t))+' 秒<br>'+
     (s.end==='龍巢失守'?'保留等級與裝備，城牆修復後重試'+(s.salvage?'<br>首領傷害獎勵 +'+coins(s.salvage)+' 金幣':''):'點擊升級，長按查看技能<br>星核沿路分裂，抵達城門前擊碎可獲金幣')+
     '<hr>進化占比低於 10% 變 Mini<br>40% 放大 · 50% Pro · 90% Ultra<br>1／2／3 升級，空白鍵暫停，D 查看數值'
-  if(s.trial){$('h1').textContent='星核挑戰暫停';$('p').textContent='每頭可爆發一次，'+cfg.trial.duration+' 秒內傷害 ×'+cfg.trial.power+'。'}
+  if(s.trial){$('h1').textContent='星核挑戰暫停';$('p').textContent='每頭可爆發一次，'+cfg.trial.duration+' 秒內 '+burstText()+'。'}
   $('#resume').hidden=!!s.end
   if(s.end===completeTitle)$('p').innerHTML='已守住 '+cfg.chapters+' 關 · '+s.cleared+' 波<br>可轉生領取 '+payout(s)+' 龍魂<br>裝備與科技將永久保留'
   $('#reset').hidden=s.end!=='龍巢失守'
@@ -97,6 +97,11 @@ onkeydown=e=>{
   if(!paused&&['1','2','3'].includes(e.key))buttons[+e.key-1].click()
 }
 function emit(kind,i,m,v,j){
+  if(kind==='installment'){
+    update();wallet=s.t+.77
+    if(j<4&&m.hp>0)say('首領 '+(100-j*25)+'%　+'+coins(v)+' 金幣',1,1.15)
+    return
+  }
   if(kind==='escape'&&s.trial){damage=s.t+.3;shake=.9;fx.push({kind:'breach',t:s.t,x:m.x,y:m.y,m});return}
   if(kind==='escape'){say('星核抵達城牆，剩餘金幣流失',1,1);return}
   if(kind==='hurt'){damage=s.t+.18;shake=.5;return}
@@ -217,10 +222,14 @@ function draw(){
     else golem(['密集','分散','首領'].indexOf(next),264,23,34)
     label('›',241,23,16,gold)
   }
+  label(cfg.preview?'v1.1 六波':'v1.0 八波',63,63,12,'#ffd989',2)
+  if(cfg.preview){
+    label((s.w+1)+' · '+cfg.stages[s.w],210,67,13,'#ffedc6',2)
+  }
   path('M133 48H287',null,'#a48951',1)
   for(let j=0;j<cfg.waves.length;j++){
-    const x=133+22*j,fill=j<=s.w?gold:'#585466'
-    if(j%4===3)label('♛',x,47,15,fill,2)
+    const x=133+154*j/(cfg.waves.length-1),fill=j<=s.w?gold:'#585466'
+    if(cfg.waves[j][0]==='首領')label('♛',x,47,15,fill,2)
     else local(x,48,1,()=>{c.rotate(.785);box(-3,-3,6,6,0,fill,'#ffdf94',.7)})
   }
   }

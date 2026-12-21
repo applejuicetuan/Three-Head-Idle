@@ -1,0 +1,191 @@
+{
+  "source": "六波試玩 v1.1 · P4",
+  "seal": [
+    3,
+    6,
+    11,
+    18,
+    28,
+    42,
+    61,
+    86,
+    118,
+    157,
+    204,
+    260
+  ],
+  "gear": [
+    5,
+    12,
+    25,
+    45,
+    75,
+    120,
+    180,
+    260
+  ],
+  "tech": [
+    8,
+    5,
+    10
+  ],
+  "returnHP": 0.7,
+  "techCost": 8,
+  "techGrowth": 1.3,
+  "trial": {
+    "hp": 720,
+    "chaptersPerTier": 5,
+    "seconds": 30,
+    "power": 2,
+    "duration": 10,
+    "max": 60,
+    "gold": 180,
+    "capSeconds": 6,
+    "haste": 2,
+    "gradeEvery": 2
+  },
+  "chapters": 40,
+  "growthWaves": 6,
+  "lateHP": 1.88,
+  "chapterHP": [
+    88,
+    113,
+    2370,
+    151,
+    306,
+    5300
+  ],
+  "coinScale": 5.004900316799998,
+  "gold": 50,
+  "health": 100,
+  "growth": 1.12,
+  "evolutionGrowth": 1.44,
+  "inflation": 1.38,
+  "heads": [
+    {
+      "name": "Clawde",
+      "version": 10,
+      "skill": "烈焰噴射",
+      "hit": 4.4,
+      "weight": 3,
+      "stride": 1,
+      "price": 50,
+      "period": 0.55
+    },
+    {
+      "name": "GeePee",
+      "version": 10,
+      "skill": "聚光砲",
+      "hit": 40.8,
+      "weight": 1,
+      "stride": 1,
+      "price": 50,
+      "period": 1.7
+    },
+    {
+      "name": "Geminy",
+      "version": 10,
+      "skill": "連鎖雷電",
+      "hit": 17.6,
+      "weight": 1.5,
+      "stride": 5,
+      "price": 400,
+      "inflation": 5.3,
+      "period": 2.2,
+      "burstGap": 0.3,
+      "latePrice": 3600
+    }
+  ],
+  "fireRadius": 70,
+  "fireCap": 5,
+  "jump": 163,
+  "decay": 0.65,
+  "chainCap": 3,
+  "travelScale": 2.25,
+  "meteorScale": 4.6,
+  "split": {
+    "hp": 0.35,
+    "speed": 1.15
+  },
+  "boss": {
+    "hitScale": [
+      2.5,
+      1,
+      1.5
+    ],
+    "guardHp": 0.016,
+    "retreat": 55
+  },
+  "waves": [
+    [
+      "密集",
+      12,
+      38,
+      15,
+      18
+    ],
+    [
+      "分散",
+      12,
+      46,
+      39,
+      23
+    ],
+    [
+      "首領",
+      1,
+      1020,
+      350,
+      13
+    ],
+    [
+      "密集",
+      25,
+      64,
+      34,
+      21
+    ],
+    [
+      "分裂",
+      3,
+      147,
+      830,
+      12
+    ],
+    [
+      "首領",
+      1,
+      2450,
+      1170,
+      10
+    ]
+  ],
+  "bridge": [],
+  "preview": true,
+  "soulEvery": 3,
+  "stages": [
+    "前鋒入侵",
+    "散兵突襲",
+    "重甲精英",
+    "軍團壓境",
+    "星核崩裂",
+    "攻城巨獸"
+  ],
+  "chapterGold": [
+    73,
+    98,
+    1688,
+    98,
+    1563,
+    2050
+  ],
+  "bossShares": [
+    15,
+    20,
+    25,
+    40
+  ],
+  "earlyHP": 2.1,
+  "earlySteps": 4,
+  "returnInterval": 0.55
+}

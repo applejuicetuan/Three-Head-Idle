@@ -5,7 +5,7 @@ function trialMode(active){
   $('#tabs').inert=active
   $('#trialBar').hidden=!active
   $('#meteor').hidden=active||!!s.end
-  $('#trialBar span').textContent='每頭限一次 · '+cfg.trial.duration+' 秒傷害 ×'+cfg.trial.power
+  $('#trialBar span').textContent='每頭限一次 · '+cfg.trial.duration+' 秒 '+burstText()
   for(const b of buttons){
     b.disabled=false
     b.classList.remove('boosting')
@@ -26,9 +26,9 @@ function trialLobby(level){
   action('›',level<trialLimit(s)?()=>trialLobby(level+1):null,bar,'alt')
   const record=s.account.records?.[level]
   node('div','sub','星核生命 '+coins(trialHP(level))+'　◆　最佳 '+(record?.time?record.time.toFixed(2)+' 秒':(record?.best||0)+'%'))
-  node('div','row','<div><b>在抵達城門前擊碎全部 7 個目標</b>遠古巨像分裂為雙子魔像，再分裂為 4 隻星核幼體。每顆龍頭可爆發一次，立即出招並在 '+cfg.trial.duration+' 秒內造成 '+cfg.trial.power+' 倍傷害。</div>')
+  node('div','row','<div><b>在抵達城門前擊碎全部 7 個目標</b>遠古巨像分裂為雙子魔像，再分裂為 4 隻星核幼體。每顆龍頭可爆發一次，立即出招並在 '+cfg.trial.duration+' 秒內獲得 '+burstText()+'。'+(cfg.trial.haste?'持續命中時，理論上多打 30 秒的傷害。':'')+'</div>')
   node('b','','全破 '+coins(trialGold(s,level))+' 金幣 · 龍印 ×'+(record?.time?2:3))
-  node('div','sub','破殼、全破、首次全破各得一枚 D 龍印<br>主線暫停，提前退出不結算')
+  node('div','sub','破殼、全破、首次全破各得一枚 '+grade(dropLevel(level))+' 龍印<br>主線暫停，提前退出不結算')
   action('返回主線',closeSheet,content,'alt')
   action('開始挑戰',()=>launch(level))
 }
@@ -63,7 +63,7 @@ function trialResults(run,t,elapsed){
   const record=s.account.records[t.level]
   node('div','shine','第 '+t.level+' 階 · '+t.progress+'%')
   node('div','sub','擊碎 '+run.kills+' / 7　◆　'+elapsed.toFixed(2)+' 秒　◆　最佳 '+(record.time?record.time.toFixed(2)+' 秒':record.best+'%'))
-  node('b','', '+'+coins(t.earned)+' 金幣　 D 龍印 ×'+t.drops)
+  node('b','', '+'+coins(t.earned)+' 金幣　 '+grade(dropLevel(t.level))+' 龍印 ×'+t.drops)
   node('div','sub',t.first?(t.level<cfg.trial.max?'首次全破 · 已解鎖下一階':'全部星核已擊碎'):run.kills<7?'回到主線強化龍頭後可再挑戰':'獎勵已入袋')
   action('回主線',closeSheet,content,'alt')
   action('再戰',()=>launch(t.level))
@@ -84,7 +84,7 @@ function trialHUD(){
     b.classList.toggle('ready',!t.used[i])
     const active=remaining>0
     b.classList.toggle('boosting',active)
-    b.title=!t.used[i]?'立即爆發':active?'傷害 ×'+cfg.trial.power:'本場已使用'
+    b.title=!t.used[i]?'立即爆發':active?burstText():'本場已使用'
     b.querySelector('strong').textContent=!t.used[i]?'爆發':active?'爆發 '+Math.ceil(remaining)+' 秒':'已用完'
   })
 }

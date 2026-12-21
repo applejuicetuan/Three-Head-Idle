@@ -213,7 +213,7 @@ function boostMarks(pos){
     flare(muzzle,y+15,calm()?15:22+5*Math.sin(age*6),auraColors[i][0])
     local(x,63,calm()?1:1+.22*Math.max(0,1-age*3),()=>{
       box(-36,-10,72,20,9,'#100c20f5',colors[i],1.5)
-      label('傷害 ×'+cfg.trial.power,0,0,12,colors[i])
+      label(cfg.trial.haste?'輸出 ×4':burstText(),0,0,12,colors[i])
     })
   }
 }

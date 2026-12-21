@@ -1,4 +1,4 @@
-const sheet=$('#sheet'),content=$('#content'),saveKey='three-head-idle.campaign.1'
+const sheet=$('#sheet'),content=$('#content'),saveKey=cfg.preview?'three-head-idle.preview.6.1':'three-head-idle.campaign.1'
 let lastSave=0,saveBlocked=false,selection=0
 function loadGame(){
   try{
@@ -147,7 +147,8 @@ function prestige(confirming=false){
     previous=s.cleared
     record.textContent='本輪通過 '+s.cleared+' 波　歷史最佳 '+a.best+' 波　轉生 '+coins(a.rebirths)+' 次'
     reward.textContent='+ '+payout(s)+' 龍魂'
-    progress.innerHTML='每通過 4 波獲得 3 龍魂'+(s.end===completeTitle?' · 全關通過':' · 還差 '+(4-s.cleared%4)+' 波')+'<br>目前持有 '+coins(a.souls)+' 龍魂'
+    const interval=cfg.soulEvery||4
+    progress.innerHTML='每通過 '+interval+' 波獲得 3 龍魂'+(s.end===completeTitle?' · 全關通過':' · 還差 '+(interval-s.cleared%interval)+' 波')+(cfg.returnHP?'<br>轉生後，已通過的波次敵人生命 −30%，出怪間隔 −45%':'')+'<br>目前持有 '+coins(a.souls)+' 龍魂'
     confirmButton.disabled=!payout(s)
   }
   refreshContent()

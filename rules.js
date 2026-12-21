@@ -69,7 +69,7 @@ function research(s,i){
   if(!Number.isFinite(price)||a.souls<price)return false
   a.souls-=price;a.tech[i]++;s.heads=stats(s);return true
 }
-const payout=s=>Math.floor(s.cleared/4)*3
+const payout=s=>Math.floor(s.cleared/(cfg.soulEvery||4))*3
 function rebirth(s){
   if(!payout(s))return
   s.account.souls+=payout(s);s.account.rebirths++
@@ -78,6 +78,7 @@ function rebirth(s){
 }
 const completeTitle='全境守護成功'
 function advance(s){
+  if(cfg.bossShares)s.bossPaid=0
   s.wait=0
   if(s.cleared>=cfg.chapters*cfg.waves.length){
     s.chapter=cfg.chapters;s.w=cfg.waves.length-1;s.end=completeTitle
@@ -109,7 +110,8 @@ function stats(s){
     const n=(s.lv[i]-1)*h.stride,bonus=1+.4*mods[i*3]
     const speed=Math.min(4,rate*(1+.25*([mods[2],mods[5],0][i])))
     const hit=h.hit*cfg.growth**n*attack*bonus
-    const cost=Math.floor(h.price*(h.inflation??cfg.inflation)**(s.lv[i]-1))
+    const levels=s.lv[i]-1
+    const cost=Math.floor(h.latePrice&&levels>=2?h.latePrice*cfg.coinScale**(levels-2):h.price*(h.inflation??cfg.inflation)**levels)
     return {rank:n+1,hit,speed,score:cfg.evolutionGrowth**n*bonus*speed,power:hit*h.weight*(h.burstGap?2:1)*speed/h.period,cost}
   })
   const total=a.reduce((t,h)=>t+h.score,0)
@@ -167,11 +169,42 @@ function locate(m){
   m.heading=Math.atan2(dy,dx)
   return m
 }
-function spawn(s){
-  const [kind,,baseHP,baseGold,speed]=waveRow(s),boss=kind==='首領',wide=kind==='分散'
+// Preview chapters start from a separate six-wave baseline after the tutorial.
+function hpScale(steps){
+  const early=Math.min(steps,cfg.earlySteps||0)
+  return (cfg.earlyHP||1)**early*cfg.lateHP**(steps-early)
+}
+function waveValues(s){
+  const [, ,baseHP,baseGold]=waveRow(s)
+  if(cfg.preview){
+    if(s.chapter===1)return [baseHP,baseGold]
+    return [Math.ceil(cfg.chapterHP[s.w]*hpScale(s.chapter-2)),
+      Math.ceil(cfg.chapterGold[s.w]*cfg.coinScale**(s.chapter-2))]
+  }
   const progress=((s.chapter-1)*cfg.waves.length+s.w)/cfg.growthWaves-1
-  const hp=progress<0?baseHP:Math.ceil(cfg.chapterHP[s.w%4]*cfg.hpScale**Math.min(2,progress)*cfg.lateHP**Math.max(0,progress-2))
-  const reward=progress<0?baseGold:Math.ceil(2200000*cfg.coinScale**progress*(boss?10:kind==='分裂'?4:1))
+  const kind=waveRow(s)[0]
+  return progress<0?[baseHP,baseGold]:[
+    Math.ceil(cfg.chapterHP[s.w%4]*cfg.hpScale**Math.min(2,progress)*cfg.lateHP**Math.max(0,progress-2)),
+    Math.ceil(2200000*cfg.coinScale**progress*(kind==='首領'?10:kind==='分裂'?4:1))]
+}
+// Keep the paid threshold on the wave, including across retries and reloads.
+function bossPay(s,m,emit){
+  const shares=cfg.bossShares
+  let paid=s.bossPaid||0
+  const threshold=m.hp<=0?4:[.75,.50,.25].filter(x=>m.hp<=x*m.max).length
+  const total=Math.round(m.reward*s.income)
+  const part=k=>Math.round(total*shares.slice(0,k).reduce((a,b)=>a+b,0)/100)
+  while(paid<threshold){
+    const amount=part(paid+1)-part(paid)
+    s.gold+=amount;s.bossPaid=++paid
+    emit('installment',0,m,amount,paid)
+  }
+}
+function spawn(s){
+  const [kind,,,,speed]=waveRow(s),boss=kind==='首領',wide=kind==='分散'
+  const [base,reward]=waveValues(s)
+  const returning=cfg.returnInterval&&s.account.rebirths&&s.cleared<s.account.best
+  const hp=returning?Math.ceil(base*cfg.returnHP):base
   const meteor=kind==='分裂',n=Math.min(s.left,boss||meteor?1:wide?3:5)
   for(let j=0;j<n;j++){
     const travel=meteor?15:boss?46:wide?10+(n-1-j)*96:15+Math.floor((n-1-j)/2)*40
@@ -180,6 +213,7 @@ function spawn(s){
       travel,lane,hp,max:hp,boss,reward,speed:speed*(meteor?cfg.meteorScale:cfg.travelScale),cd:0}))
   }
   s.left-=n;s.spawn=meteor?4.1:wide?2.45:2.2
+  if(returning)s.spawn*=cfg.returnInterval
 }
 // Descendants inherit the parent's distance and share its remaining bounty.
 function fragments(s,m){
@@ -225,9 +259,14 @@ const dt=1/60
 function trialHP(level){
   // Use the steady campaign curve, excluding the introductory waves.
   const waves=(level-1)*cfg.trial.chaptersPerTier*cfg.waves.length
-  return Math.ceil(cfg.trial.hp*cfg.lateHP**(waves/cfg.growthWaves))
+  return Math.ceil(cfg.trial.hp*hpScale(waves/cfg.growthWaves))
 }
 function trialGold(s,level){
+  if(cfg.preview){
+    const budget=cfg.waves.reduce((total,w,i)=>total+w[1]*waveValues({...s,w:i})[1],0)
+    const limit=budget*cfg.trial.capSeconds/(s.chapter===1?65:110)
+    return Math.round(Math.min(limit,cfg.trial.gold*cfg.coinScale**((level-1)*cfg.trial.chaptersPerTier))*s.income)
+  }
   // Keep repeat rewards on the current run's economy after a rebirth.
   const cap=cfg.waves[Math.min(s.cleared,7)][3]
   const limit=s.cleared<8?Math.max(500,cap):2200000*cfg.coinScale**Math.max(0,s.cleared/cfg.growthWaves-1)
@@ -242,11 +281,15 @@ function beginTrial(main,level){
   return {...main,mobs:[rock],left:0,id:1,wait:0,cd:[0,.8,.26],double:false,t:0,kills:0,
     trial:{level,earned:0,used:[0,0,0],damage:0,total:hp+2*Math.ceil(hp*cfg.split.hp)+4*Math.ceil(Math.ceil(hp*cfg.split.hp)*cfg.split.hp)}}
 }
+function burstText(){return cfg.trial.haste?'攻擊 ×2 · 攻速 ×2':'傷害 ×'+cfg.trial.power}
 function empower(s,i){
   if(!s.trial||s.end||s.trial.used[i]!==0)return false
   s.trial.used[i]=s.t+cfg.trial.duration
   s.cd[i]=0
   return true
+}
+function dropLevel(level){
+  return cfg.trial.gradeEvery?Math.min(cfg.seal.length,1+Math.floor((level-1)/cfg.trial.gradeEvery)):1
 }
 function settleTrial(main,run){
   const t=run.trial
@@ -261,7 +304,7 @@ function settleTrial(main,run){
   if(t.first)a.stars=t.level
   main.gold+=t.earned
   t.drops=Number(run.kills>0)+Number(win)+Number(t.first)
-  for(let j=0;j<t.drops;j++)grant(a)
+  for(let j=0;j<t.drops;j++)grant(a,dropLevel(t.level))
   return t
 }
 function step(s,emit=()=>{}){
@@ -270,25 +313,31 @@ function step(s,emit=()=>{}){
   if(s.wait>0){advance(s);return} // Resume older inter-wave saves.
   if(s.left&&(s.spawn-=dt)<=0)spawn(s)
   for(let i=0;i<3;i++){
-    s.cd[i]-=dt
+    const active=s.trial?.used[i]>s.t-(cfg.trial.haste?1e-8:0)
+    const haste=active&&cfg.trial.haste
+    // Cooldowns use normal attack time, including the second lightning strike.
+    const carry=s.trial&&cfg.trial.haste&&s.cd[i]>0&&s.mobs.length
+    s.cd[i]-=dt*(haste||1)
     if(s.cd[i]>1e-8||!s.mobs.length)continue
     const h=cfg.heads[i]
+    const remainder=carry?s.cd[i]:0
     s.cd[i]=h.period
     if(h.burstGap){
       s.cd[i]=s.double?h.period-h.burstGap:h.burstGap
       s.double=!s.double
     }
-    s.cd[i]/=s.heads[i].speed
+    s.cd[i]=s.cd[i]/s.heads[i].speed+remainder
     const line=targets(s.mobs,i,s)
     emit('shot',i,line)
     line.forEach((m,j)=>{
-      const dmg=s.heads[i].hit*(s.trial?.used[i]>s.t?cfg.trial.power:1)*(m.boss?cfg.boss.hitScale[i]*(i===1?s.bossBoost:1):1)*(i===2?s.decay**j:1)
+      const dmg=s.heads[i].hit*(active?cfg.trial.power:1)*(m.boss?cfg.boss.hitScale[i]*(i===1?s.bossBoost:1):1)*(i===2?s.decay**j:1)
       if(s.trial)s.trial.damage+=Math.min(m.hp,dmg)
       m.hp-=dmg;emit('hit',i,m,dmg,j)
+      if(m.boss&&cfg.bossShares)bossPay(s,m,emit)
       if(m.hp<=0){
         if(m.depth)fragments(s,m)
         if(s.trial)s.trial.earned+=m.reward
-        else s.gold+=Math.round(m.reward*s.income)
+        else if(!m.boss||!cfg.bossShares)s.gold+=Math.round(m.reward*s.income)
         s.kills++;emit('coin',i,m,0,j)
       }else if(m.boss&&m.phase<2&&m.hp<=m.max*(2-m.phase)/3)summon(s,m)
     })
@@ -305,7 +354,7 @@ function step(s,emit=()=>{}){
       if(!s.hp){
         // A stalled boss has no normal kill income. Credit partial progress once.
         const boss=s.mobs.find(o=>o.boss)
-        s.salvage=boss?Math.floor(.25*boss.reward*s.income*(1-boss.hp/boss.max)):0
+        s.salvage=boss&&!cfg.bossShares?Math.floor(.25*boss.reward*s.income*(1-boss.hp/boss.max)):0
         s.gold+=s.salvage
         s.end='龍巢失守';return
       }

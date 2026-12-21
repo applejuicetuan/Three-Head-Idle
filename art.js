@@ -137,7 +137,8 @@ function enemyHealth(m,t){
     const y=m.boss?-48:-36
     box(-size*.34,y-6,size*.68,13,4,'#090b19dc')
     box(-size*.32,y+6,size*.64*Math.max(0,m.hp/m.max),2,1,'#ff6b48')
-    if(m.boss)for(const d of [-1,1])box(d*size*.32/3,y+4,1.5,6,0,gold)
+    if(m.boss&&cfg.bossShares)for(const d of [-1,0,1])box(d*size*.16,y+4,1.5,6,0,gold)
+    else if(m.boss)for(const d of [-1,1])box(d*size*.32/3,y+4,1.5,6,0,gold)
     label(coins(Math.ceil(Math.max(0,m.hp))),0,y,m.boss?16:12,'#fff7db',2)
   })
 }
