@@ -1,0 +1,28 @@
+{
+  "source":"v0.8 E3｜參考原作力量成長與前期價格，其餘自訂",
+  "seal":[2,4,8,15,25,40,60,87,120,160,210,270], "gear":[5,12,25,45,75,120,180,260],
+  "tech":[10,5,10], "techCost":3, "techGrowth":1.38,
+  "trial":{"hp":720,"chaptersPerTier":5,"seconds":30,"power":2.5,"duration":10,"max":60},
+  "chapters":40, "growthWaves":12, "lateHP":2.29, "chapterHP":[340,465,1660,31600], "hpScale":2.65, "coinScale":24,
+  "gold":50, "health":100, "growth":1.08, "evolutionGrowth":1.44, "inflation":1.38,
+  "heads":[
+    {"name":"Clawde","version":10,"skill":"烈焰噴射","hit":4.4,"weight":3,"stride":1,"price":50,"period":0.55},
+    {"name":"GeePee","version":10,"skill":"聚光砲","hit":40.8,"weight":1,"stride":1,"price":50,"period":1.7},
+    {"name":"Geminy","version":10,"skill":"連鎖雷電","hit":17.6,"weight":1.5,"stride":5,"price":400,"inflation":5.3,"period":2.2,"burstGap":0.30}
+  ],
+  "fireRadius":70,"fireCap":5,"jump":163,"decay":0.65,"chainCap":3,
+  "travelScale":2.25, "meteorScale":4.6,
+  "split":{"hp":0.35,"speed":1.15},
+  "boss":{"hitScale":[2.5,1,1.5],"guardHp":0.016,"retreat":55},
+  "waves":[
+    ["密集",12,38,50,18],["分散",12,52,160,23],["分裂",3,135,2800,13],
+    ["首領",1,1800,24000,13],["密集",25,92,4500,21],["分散",18,152,22000,16],
+    ["分裂",3,415,516667,12],["首領",1,7000,3700000,10]
+  ],
+  "bridge":[
+    ["密集",20,215,630000,12],
+    ["分散",15,340,2240000,12],["分裂",3,1400,21000000,10],["首領",1,28800,3000000,6.5]
+  ]
+}
+
+
