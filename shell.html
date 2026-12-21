@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>龍巢保衛戰 · 三頭一心</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation;user-select:none}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#314955,#0c1117 74%);font:900 16px 'Microsoft JhengHei',sans-serif;color:white}
+main{width:min(100vw,53.846dvh,550px);aspect-ratio:420/780;position:relative;container-type:inline-size;border-radius:20px;overflow:hidden;box-shadow:0 0 0 5px #0c1428,0 25px 65px #0008;background:#101b24}
+
+canvas{width:100%;height:100%;display:block}
+button{cursor:pointer;border:0;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(3px)}
+nav{position:absolute;top:1.8%;right:3%;display:flex;gap:1.7cqw}
+nav button{font-size:4.4cqw;background:#101b24;border-radius:3cqw;width:9cqw;height:9cqw;box-shadow:0 3px #10152a}
+footer{position:absolute;bottom:2%;left:3%;width:94%;display:flex;gap:2cqw}
+footer button{width:32%;border-radius:4cqw;background:linear-gradient(#fff6,transparent 58%),var(--t);color:#1d2441;padding:1.5cqw 1cqw;font-size:3.4cqw;box-shadow:inset 0 3px #fff9,0 1.35cqw var(--b),0 2cqw #10162e;line-height:1.42}
+footer button:hover{filter:brightness(1.09)}
+b{display:block;font-size:4.2cqw;font-weight:900}
+small{font-size:3cqw}
+strong{display:block;border-radius:5cqw;color:#ffe889;background:#101b24;margin:1cqw;font-size:4.3cqw}
+strong.low{color:#b4b9ce}
+aside{position:absolute;inset:0;background:#10172d99;display:grid;place-items:center}
+aside[hidden]{display:none}
+section{width:84%;background:#222b4b;text-align:center;padding:5cqw;border-radius:6cqw;border:1cqw solid #ffe6a2;font-size:3.6cqw;line-height:1.8}
+h1{margin:0;color:#ffdf72;font-size:7cqw}
+section button{background:#ffce57;color:#222b4b;border-radius:3cqw;padding:2cqw 6cqw;margin:1cqw;box-shadow:0 1cqw #d78939}
+#reset{background:#e2eeff;box-shadow:0 1cqw #869ab9}
+body{background:radial-gradient(ellipse at top,#283551,#070912 72%);font-family:Georgia,"Microsoft JhengHei",serif}
+main{border-radius:10px;box-shadow:0 0 0 1px #d9b97880,0 20px 100px #000d}
+nav button,section{background:linear-gradient(#20283e,#090c18);border:1px solid #c9a466;color:#ffe8ad;border-radius:2cqw}
+nav button{font-size:4cqw}
+footer{bottom:1.2%;gap:2.2cqw}
+footer button{position:relative;height:28cqw;padding:0;width:32%;color:#fff1cf;background:radial-gradient(ellipse at top,var(--b),#121322 76%);border:1px solid #997c4e;border-radius:2.6cqw;box-shadow:inset 0 0 0 3px #090b16, inset 0 0 0 4px #ffe6ac50,0 1cqw #030510;line-height:1.15;text-shadow:0 2px 3px black}
+footer canvas{width:12cqw;height:12cqw;margin:-2cqw auto 0;filter:drop-shadow(0 0 6px var(--b))}
+footer b{font-size:4.05cqw;white-space:nowrap;letter-spacing:-.08cqw}
+footer em{font-style:normal;color:var(--t)}
+footer strong{display:flex;gap:1cqw;align-items:center;justify-content:center;height:7.5cqw;margin:1cqw 1.6cqw 0;background:#090b16;border-radius:1.2cqw;border-top:1px solid #967649;font:700 4.2cqw Georgia}
+strong:before{content:'♦';border-radius:100%;background:#e2931f;color:#fff7af;border:1px solid #ffdb75;font-size:3.2cqw;width:3.9cqw}
+.ready{animation:breathe 1.6s ease-in-out infinite alternate}
+.ready strong:after{content:'▴';color:#baff9e}
+@keyframes breathe{to{box-shadow:0 0 12px var(--t),inset 0 0 12px var(--t);border-color:#ffedb2}}
+section{width:92%;max-height:96%;overflow:auto;border-radius:4cqw;font-family:"Microsoft JhengHei",sans-serif}
+section p{color:white}
+section label{display:block;margin:2cqw}
+section input{vertical-align:middle}
+section table{width:100%;font-size:3.15cqw}
+section hr{border:0;border-top:1px solid #d9b97880}
+footer{left:2%;width:96%;gap:1.8cqw}
+footer button{flex:1;border:1px solid #c49955;border-radius:2.3cqw;background:radial-gradient(ellipse at 50% 14%,var(--b),transparent 63%),linear-gradient(#212036,#0e0d20);box-shadow:inset 0 0 0 2px #140e22,inset 0 0 0 3px #e4b2707a,0 4px #080916}
+footer button:before,footer button:after{content:'';position:absolute;left:10%;top:1.6cqw;width:80%;height:.65cqw;border-radius:1cqw;background:#0b0b1d}
+footer button:after{background:var(--t);box-shadow:0 0 6px var(--t);transform-origin:left;transform:scaleX(var(--charge,0))}
+footer canvas{margin:1.6cqw auto -.3cqw;width:11cqw;height:11cqw}
+footer strong{margin:1cqw 2.4cqw 0;height:6.5cqw;font-size:3.9cqw;border:1px solid #987349;border-radius:6cqw;background:linear-gradient(#1a1424,#070617)}
+footer button:not(.ready) strong{color:#d3c8b2}
+@media(prefers-reduced-motion:reduce){.ready{animation:none;border-color:gold}}
+main{aspect-ratio:420/834;width:min(100vw,50.35dvh,550px)}
+main>canvas{height:93.525%}
+footer{bottom:7.5%}
+#tabs{position:absolute;inset:auto 0 0;height:6.5%;background:linear-gradient(#202342,#090c1a);border-top:1px solid #d1a062;display:flex}
+#tabs button{flex:1;position:relative;background:none;border-right:1px solid #ad916441;font:700 3.1cqw 'Microsoft JhengHei';color:#ffe5a5}
+#tabs svg{display:block;width:6cqw;height:6cqw;margin:auto;fill:currentColor;filter:drop-shadow(0 1px 2px #000)}
+#tabs button:nth-child(2){background:linear-gradient(#8e3529,#401424)}
+#tabs .notify:after{content:'';position:absolute;right:19%;top:12%;background:#ff4545;border:1px solid gold;width:2cqw;height:2cqw;border-radius:50%}
+#notice{position:absolute;top:29%;right:3%;color:#ffe39a;background:#160e23ee;font-size:3.3cqw}
+#sheet{background:#04071899;align-items:end}
+#sheet section{position:relative;width:100%;border-radius:5cqw 5cqw 0 0;padding:5cqw 4cqw 7cqw;background:radial-gradient(ellipse at top,#303056,#0d1024 75%);border-top:2px solid #f9d88c;max-height:82%;overflow:auto}
+#sheet h2{margin:0;color:#ffdd91;font-size:5.8cqw}
+#sheet button{box-shadow:none;border:1px solid #d7ab60;min-height:10cqw;font-size:3.7cqw;padding:2cqw 3cqw}
+#sheet button:disabled{opacity:.46;cursor:default}
+#sheet .close{position:absolute;right:3%;top:3cqw;border:0;background:none;color:white;font-size:6cqw}
+#sheet .sub{font-size:3.3cqw;color:#d1c7e4;margin:2cqw auto}
+#sheet .row{display:flex;align-items:center;gap:2cqw;border:1px solid #7b6b85;border-radius:2cqw;margin:2cqw 0;padding:2cqw;background:#090d20;text-align:left}
+#sheet .row div{flex:1}
+#sheet .row button{margin:0;font-size:3.25cqw;padding:1.5cqw}
+#sheet .alt{background:#242644;color:#ffe2a4}
+#sheet .equipped{border-color:#ffc55c;background:#352237}
+#sheet .grid{display:grid;grid-template-columns:repeat(3,1fr)}
+#sheet .grid button{padding:2cqw 0;line-height:1.55}
+#sheet .shine{font-size:7cqw;color:#a4ebff;text-shadow:0 0 14px #598cff}
+#sheet .list{max-height:66cqw;overflow:auto}
+#sheet .row b{font-size:3.7cqw;color:#ffd78c}
+#sheet .row small{font-size:3.2cqw}
+#sheet:has(.board) section{padding:2.5cqw 4cqw 4cqw;max-height:93%}
+#sheet .rack,#sheet .bag{display:grid;grid-template-columns:repeat(3,1fr);gap:1.7cqw;margin-top:2cqw}
+#sheet .bag{grid-template-columns:repeat(5,1fr);margin:0}
+#sheet .tile,.socket{background:radial-gradient(ellipse at 50% 32%,#354366,#0b1023 84%);border:1px solid #636883;box-shadow:inset 0 0 0 2px #080d21;border-radius:2cqw;position:relative;padding:0;margin:0;color:#fff;line-height:1.1;font-size:3.1cqw;text-shadow:0 1px 2px #000;touch-action:none}
+#sheet .bag>*{height:18cqw}
+#sheet .rack>*{height:25cqw}
+.tile svg,.mix svg,.outcome svg{display:block;height:11.5cqw;filter:drop-shadow(0 2px 2px #090518);margin:0 auto .5cqw}
+#sheet .tile svg{pointer-events:none}
+#sheet .worn{border-color:#c9a462}
+#sheet .tile strong{background:none;color:#ffe3a3;margin:1cqw 0 0;font:700 3cqw 'Microsoft JhengHei'}
+#sheet .tile strong:before{content:none}
+#sheet .empty{border:1px dashed #69718f;color:#b7bcda}
+.empty svg{opacity:.38}
+.socket{background:#090f22;border-color:#29314c}
+#sheet .match{border-color:#6afdbb;box-shadow:inset 0 0 2.5cqw #20c99366}
+.match:after{content:'↑';position:absolute;right:0;top:0;color:#7affb4;background:#10342e;border-radius:1.4cqw;width:4cqw;font-size:4cqw}
+#sheet .chosen,#sheet .over{border:2px solid gold;box-shadow:0 0 10px #ffd05088;background:#6f442a}
+.flying{position:fixed;z-index:10;pointer-events:none;transform:translate(-50%,-60%);filter:drop-shadow(0 0 6px orange)}
+.bagbar,.mix{display:flex;align-items:center;justify-content:space-between;gap:2cqw;color:#ffdc8e}
+.bagbar{height:12cqw}
+.bagbar b{margin-right:auto}
+.bagbar span{font-size:3.1cqw;color:#75efb3}
+#sheet .bagbar button{margin:0;min-height:9cqw;min-width:9cqw;padding:0;font-size:5cqw}
+.inspect{background:#0a1024;border:1px solid #474764;border-radius:2cqw;padding:2cqw;margin-top:3cqw}
+#sheet .inspect button{padding:1cqw 2.8cqw}
+.inspect b,.outcome b{color:#ffe29f}
+.affix,.result{color:#8afbd4}
+.compare{font-size:3cqw;color:#c6c5e5}
+.mix>div{flex:1;border:1px solid #66648a;background:#10152d;border-radius:3cqw;padding:3cqw 0;font-size:3.2cqw}
+.mix{margin:3cqw 0}
+.outcome{background:radial-gradient(ellipse,#61438b75,transparent 70%);color:#93ffcd}
+.outcome svg{height:19cqw;filter:drop-shadow(0 0 8px #ffd37c77)}
+.tile i{position:absolute;top:.5cqw;left:.5cqw;line-height:1.35;font:700 3.2cqw 'Microsoft JhengHei';background:#091126bc;border-radius:1cqw;padding:.4cqw;pointer-events:none}
+#sheet .destination{border:2px solid #ffdc73;box-shadow:inset 0 0 12px #faaf32aa}
+.destination:after{content:'穿戴';position:absolute;top:0;right:0;background:#ffdb70;color:#311e0a;text-shadow:none;border-radius:1cqw;padding:.6cqw;font-size:3cqw}
+.celebrate{position:absolute;inset:0;z-index:20;display:grid;place-items:center;--glint:#ffda71;--haze:#db720e88;background:radial-gradient(circle at center,var(--haze),#050716bb 54%);pointer-events:auto;touch-action:none}
+.celebrate.soul{--glint:#abf7ff;--haze:#4e4df6bb}
+.celebrate.fusion{--glint:#ffde99;--haze:#7928b865;backdrop-filter:blur(5px);background-color:#050418cc}
+.ribbon{position:relative;width:100%;text-align:center;background:linear-gradient(90deg,transparent,#0c102a 10% 90%,transparent);padding:11cqw 1cqw 5cqw;margin-top:10cqw;border-block:1px solid var(--glint);box-shadow:0 0 7cqw var(--haze)}
+.crest,.material{position:absolute;width:23cqw;height:23cqw;left:calc(50% - 11.5cqw);top:-13cqw;filter:drop-shadow(0 0 2cqw var(--glint))}
+.celebrate svg{height:100%;width:100%;fill:var(--glint);color:var(--glint)!important}
+.celebrate .material{top:calc(50% - 21cqw)}
+.headline{font-size:6.5cqw;color:var(--glint);text-shadow:0 2px 4px black,0 0 3cqw var(--haze)}
+.caption{margin-top:1.6cqw;font:700 3.65cqw 'Microsoft JhengHei';color:white}
+.sparkle{position:absolute;top:39%;left:49%;font-size:4cqw;color:var(--glint);text-shadow:0 0 6px var(--glint)}
+#sheet{background:#04071844}
+#sheet #live{position:absolute;top:3cqw;left:3cqw;background:none;border:0;color:#81eec1;font-size:3cqw;padding:0;margin:0;pointer-events:none}
+#sheet.ended #live{position:static;pointer-events:auto;background:#41202d;border:1px solid #ffbe62;color:#ffdf96;padding:1cqw 4cqw}
+#sheet .report table{margin:4cqw 0;font-size:3.6cqw}
+#live:empty{display:none}
+#sheet .tile[data-item]{background:radial-gradient(ellipse at 50% 40%,#393954,#090d22 86%)}
+#sheet .empty b{font-size:7cqw}
+#sheet button.danger{background:#42182b;color:#ffc2bc;border-color:#bf5663;margin-top:4cqw}
+.tile .grade{font:900 3.6cqw/1 Georgia;color:white;letter-spacing:.08cqw}
+.tile .grade.blue{color:#76d9ff}
+#meteor{position:absolute;right:4%;top:49%;width:16cqw;background:radial-gradient(#5a288e,#170f30);border:1px solid #ffda88;border-radius:3cqw;font-size:3.4cqw;color:#ffe8ad;padding:1cqw;box-shadow:0 0 12px #9436eebb}
+#meteor svg{display:block;width:11cqw;margin:auto}
+#trialBar{position:absolute;inset:auto 0 0;height:6.5%;background:#17152e;color:#ead6ff;font-size:3.6cqw;text-align:center;padding:1cqw}
+#trialBar button{background:#362145;border:1px solid #ae8dbd;border-radius:2cqw;padding:2cqw 4cqw;margin-right:6cqw}
+#sheet .meteorArt{display:block;width:23cqw;margin:auto;filter:drop-shadow(0 0 12px #bf52ff)}
+#sheet .picker{display:flex;align-items:center;justify-content:center;gap:4cqw}
+#sheet .picker button{min-width:12cqw}
+#sheet .picker b{min-width:25cqw;color:#ead6ff;font-size:5cqw}
+main.challenge #tabs{display:none}
+main.challenge footer strong:before,main.challenge footer strong:after{display:none}
+main.challenge footer button:disabled:not(.boosting){filter:saturate(.2) brightness(.63)}
+main.challenge footer button.boosting{border-color:var(--t);box-shadow:0 0 3cqw var(--b),inset 0 0 5cqw var(--b)}
+main.challenge footer button.boosting strong{background:var(--t);color:#140e21;text-shadow:none;margin-inline:1.4cqw}
+main.challenge footer button.boosting:before,main.challenge footer button.boosting:after{height:1.25cqw}
+#sheet.trialPage #live{display:none}
+.gateFX{position:absolute;inset:0;z-index:30;display:grid;place-items:center;overflow:hidden;pointer-events:none}
+.gateFX>i{position:absolute;inset:0;background:repeating-linear-gradient(45deg,#9772fa0d 0 1px,transparent 1px 5cqw),repeating-linear-gradient(-45deg,#9772fa0d 0 1px,transparent 1px 5cqw),radial-gradient(ellipse at center,#49236d,#160f30 50%,#06071b)}
+.gateFX>div{position:relative;text-align:center;width:100%;padding:5cqw 0;background:linear-gradient(90deg,transparent,#0c071fd9,transparent);color:#ffeba8;font-size:7cqw;font-weight:bold;text-shadow:0 0 4cqw #c080ff;border-block:1px solid;border-image:linear-gradient(90deg,transparent,#ffe19f,transparent) 1}
+.gateFX small{display:block;color:#e3ceff;font-size:3.8cqw;margin-top:1cqw}
+.gateFX svg{display:block;width:15cqw;margin:0 auto 2cqw;filter:drop-shadow(0 0 3cqw #bd6eff)}
+</style>
+<main><canvas width="840" height="1560"></canvas>
+<nav><button id="speed" aria-label="切換速度">1×</button><button id="pause" aria-label="暫停與說明">Ⅱ</button></nav>
+<button id="meteor" hidden><svg viewBox="0 0 64 64"><path d="M4 44L13 18 34 28 59 3 52 39 38 58 18 59Z" fill="#8c44fa"/><path d="M8 43L21 23 43 25 50 44 35 58 17 56Z" fill="#36234c" stroke="#ffa64f" stroke-width="2"/><path d="M14 45L26 31 38 33 41 45 29 54Z" fill="#df79ff"/><path d="M26 31L30 43 14 45ZM43 25L54 10 50 34Z" fill="#fff"/></svg>星核</button>
+<footer></footer><div id="trialBar" hidden><button id="retreat">退出挑戰</button><span>每頭可爆發一次</span></div>
+<div id="tabs" inert>
+<button id="gear"><svg viewBox="0 0 24 24"><path d="M1 4h22v4h-3l-5 5v3h4v4H5v-4h4v-3L4 9Z"/></svg>裝備</button>
+<button id="battle"><svg viewBox="0 0 24 24"><path d="M2 1l5 2 11 11 2-2 2 2-3 3 4 4-2 2-4-4-3 3-2-2 2-2L3 7ZM22 1l-5 2-4 5 3 3 5-5ZM8 13l3 3-7 7-3-3Z"/></svg>戰鬥</button>
+<button id="rebirth"><svg viewBox="0 0 24 24" style="color:#ff9251"><path d="M12 23Q-1 18 4 5L10 12Q14 6 11 0Q20 5 17 13L22 7Q24 20 12 23M12 21Q17 19 13 13Q12 16 9 17Q9 20 12 21"/></svg>轉生</button>
+<button id="tech"><svg viewBox="0 0 24 24" style="color:#74ddff"><path d="M12 0l7 8-7 12L5 8ZM1 11l8 9H1ZM23 11v9h-8ZM3 22h18v2H3Z"/></svg>科技</button>
+</div><div id="notice"></div>
+<aside hidden><section><h1></h1><p></p><label>震動 <input type="range" id="shake" min="0" max="100" value="60"></label><label><input type="checkbox" id="calm"> 減少閃光與動態</label><button id="resume">繼續</button><button id="reset">重試本波</button><button id="lostRebirth">轉生</button></section></aside>
+<aside id="sheet" hidden><section><button id="live"></button><button class="close" aria-label="關閉">×</button><div id="content"></div></section></aside>
+</main><script>/*GAME*/</script></html>
